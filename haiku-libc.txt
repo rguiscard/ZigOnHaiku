@@ -1,0 +1,7 @@
+include_dir=/Users/rguiscard/Projects/zig-on-haiku/boot/system/develop/headers
+sys_include_dir=/Users/rguiscard/Projects/zig-on-haiku/boot/system/develop/headers/posix
+crt_dir=/Users/rguiscard/Projects/zig-on-haiku/boot/system/develop/lib
+msvc_lib_dir=
+kernel32_lib_dir=
+gcc_dir=/Users/rguiscard/Projects/zig-on-haiku/boot/system/develop/tools/lib/gcc/x86_64-unknown-haiku/13.3.0
+darwin_sdk_dir=
