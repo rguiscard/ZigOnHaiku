@@ -88,11 +88,12 @@ Date:   Mon Nov 2 17:50:18 2026 +0100
     Release 0.17.1
 ```
 
-Inside `zig-bootstrap`, run `build-haiku.sh x86_64-haiku baseline` which includes moditification specific to Haiku.
+Copy `build-haiku-cc.sh` into `zig-bootstrap`.
+Inside `zig-bootstrap`, run `build-haiku-cc.sh x86_64-haiku baseline` which includes moditification specific to Haiku.
 You can also run it by step like this:
 
 ```
-$ ./build-haiku.sh x86_64-haiku baseline 2
+$ ./build-haiku-cc.sh x86_64-haiku baseline 2
 ```
 
 But if a step fails, you may need to delete the output directory to remove the cache.

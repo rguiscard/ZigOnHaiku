@@ -37,6 +37,7 @@ Date:   Mon Nov 2 17:50:18 2026 +0100
 
 A modified `build.sh` is provided as `build-haiku.sh`.
 It divides the whole process into steps and we only need step 1 and 2 here.
+You need to copy it to `zig-bootstrap/`.
 
 ### Build LLVM
 
