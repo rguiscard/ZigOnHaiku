@@ -42,7 +42,7 @@ You need to copy it to `zig-bootstrap/`.
 ### Build LLVM
 
 ```
-$ zig-bootstrap
+$ cd zig-bootstrap
 $ ./build-haiku.sh x86_64-haiku baseline 1
 ```
 
@@ -55,8 +55,8 @@ Everything should work without any modification.
 $ ./build-haiku.sh x86_64-haiku baseline 2
 ```
 
-It will build zig1 and zig2 straight, then fails by not finding `libstdc++`.
-Haiku provide `libstdc++.so` as dynamic library, not static one.
+It will build zig1 and zig2 straight, then fail by not finding `libstdc++`.
+Haiku provides `libstdc++.so` as dynamic library, not static one.
 So we need to modify `zig-bootstrap/zig/build.zig` to use it as dynamic library.
 
 ```
@@ -93,7 +93,7 @@ Dynamic section at offset 0xedb0c48 contains 28 entries:
 
 It shows only the libraries of Haiku OS are used.
 
-## Patch
+## Patches
 
 There are some bugs need to be fixed.
 
@@ -152,7 +152,7 @@ Edit `lib/zig/libcxx/include/__config` and add `__HAIKU__`
 #  endif
 ```
 
-Edit `out/host/lib/zig/libcxx/include/__locale_dir/locale_base_api.h`
+Edit `lib/zig/libcxx/include/__locale_dir/locale_base_api.h`
 
 ```
 // TODO: This is a temporary definition to bridge between the old way we defined the locale base API
