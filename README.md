@@ -165,16 +165,3 @@ Edit `lib/zig/libcxx/include/__locale_dir/locale_base_api.h`
 #      include <__locale_dir/locale_base_api/openbsd.h>
 #    endif
 ```
-
-### Fix missing wait4
-
-Edit 'out/llvm/lib/Support/Unix/Unix.h
-
-```
-   #if defined(__HAIKU__) <--- add this and below
-   #include <bsd/sys/wait.h>
-   #else
-   #include <sys/wait.h>
-   #endif
-// #include <sys/wait.h>
-```
