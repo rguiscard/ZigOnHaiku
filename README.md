@@ -223,3 +223,49 @@ Edit `lib/zig/libcxx/include/__locale_dir/locale_base_api.h`
      .emscripten => emscripten.rlim_t,
      .openbsd, .netbsd, .illumos, .driverkit, .ios, .maccatalyst, .macos, .tvos, .visionos, .watchos => u64,
 ```
+
+### Fix `zig fetch`
+
+```
+// netReadPosix
+    var msg: posix.msghdr = .{
+        .name = null,
+        .namelen = 0,
+        .iov = dest.ptr,
+        .iovlen = @intCast(dest.len),
+        .control = if (control.len == 0) null else control.ptr, <--- this
+        .controllen = @intCast(control.len),
+        .flags = 0,
+    };
+```
+
+```
+// netReceivePosix
+    var msg: posix.msghdr = .{
+        .name = &storage.any,
+        .namelen = @sizeOf(PosixAddress),
+        .iov = (&iov)[0..1],
+        .iovlen = 1,
+        .control = if (message.control.len == 0) null else message.control.ptr, <--- this
+        .controllen = @intCast(message.control.len),
+        .flags = 0,
+    };
+```
+
+Error handling for `_kern_rewind_dir`:
+
+```
+// dirReadHaiku, after posix.system._kern_rewind_dir()
+                        @as(posix.E, @enumFromInt(posix.E.B_UNSUPPORTED)) => {
+                            syscall.finish();
+                            const new_fd = posix.system._kern_open_dir(dr.dir.handle, ".");
+                            if (new_fd < 0) return error.Unexpected;
+                            defer closeFd(new_fd);
+                            dup2(new_fd, dr.dir.handle) catch |err| switch (err) {
+                                error.ProcessFdQuotaExceeded => return error.SystemResources,
+                                else => |e| return e,
+                            };
+                            break;
+                        },
+
+```
