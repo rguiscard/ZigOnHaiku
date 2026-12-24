@@ -165,3 +165,61 @@ Edit `lib/zig/libcxx/include/__locale_dir/locale_base_api.h`
 #      include <__locale_dir/locale_base_api/openbsd.h>
 #    endif
 ```
+
+### Fix for `zig build test`
+
+```
++++ lib/zig/std/Io/Threaded.zig
+@@ -2850,12 +2850,13 @@
+                 @memcpy(slice[0..poll_buffer_len], storage.slice);
+                 storage.slice = slice;
+             }
+             storage.slice[len] = .{
+                 .fd = fd,
+                 .events = events,
++                .revents = 0, // fix for haiku
+             };
+             storage.len = len + 1;
+         }
+     } = .{ .gpa = t.allocator, .batch = b, .slice = &poll_buffer, .len = 0 };
+     {
+         var index = b.submitted.head;
+@@ -10048,13 +10049,16 @@
+             }
+         }
+     }
+ 
+     const syscall: Syscall = try .start();
+     while (true) {
+-        const rc = posix.system.readv(file.handle, dest.ptr, @intCast(dest.len));
++        const rc = if (native_os == .haiku)
++            posix.system.read(file.handle, dest[0].base, dest[0].len)
++        else
++            posix.system.readv(file.handle, dest.ptr, @intCast(dest.len));
+         switch (posix.errno(rc)) {
+             .SUCCESS => {
+                 syscall.finish();
+                 if (rc == 0) return error.EndOfStream;
+                 return @intCast(rc);
+             },
+
+```
+
+```
++++ lib/zig/std/c.zig
+@@ -4550,13 +4550,13 @@
+         events: c_short,
+         revents: c_short = undefined,
+     },
+     else => extern struct {
+         fd: fd_t,
+         events: i16,
+-        revents: i16 = undefined,
++        revents: i16 = 0,
+     },
+ };
+ pub const rlim_t = switch (native_os) {
+     .linux => linux.rlim_t,
+     .emscripten => emscripten.rlim_t,
+     .openbsd, .netbsd, .illumos, .driverkit, .ios, .maccatalyst, .macos, .tvos, .visionos, .watchos => u64,
+```
